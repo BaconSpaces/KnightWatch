@@ -2,6 +2,7 @@ import {Chess} from './chess.js';
 import {defaults,validWeights} from './engine.js';
 const $=id=>document.getElementById(id);
 const symbols={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
+let replyWorker=null,replyTimer=null,replyGeneration=0;
 let game=new Chess(),selected=null,flipped=false,draft=null,hint=null,analysisWorker=null,trainingWorker=null,weights=[...defaults],audio=null;
 try{const w=JSON.parse(localStorage.getItem('chess-trainer-weights'));if(validWeights(w))weights=w;}catch{}
 function save(){localStorage.setItem('chess-trainer-weights',JSON.stringify(weights));}
@@ -24,25 +25,67 @@ function render(){
   }
   $('turn').textContent=draft?'Editing position':game.isCheckmate()?'Checkmate':game.isDraw()?'Draw':(game.turn()==='w'?'White':'Black')+' to move'+(game.isCheck()?' · Check':'');
   if(!draft)$('fen').value=game.fen();
-  $('apply').disabled=!hint||!!draft;
+  $('apply').disabled=!hint||!!draft||opponentTurn();
+  $('chessOpponentStatus').textContent=draft?'Finish editing to continue.':!$('chessOpponent').checked?'Practice mode. You can move both sides.':game.isGameOver()?'Game finished. Start a new board to play again.':game.turn()==='w'?'You play White. KnightWatch plays Black.':'KnightWatch is thinking…';
 }
+
+function opponentTurn(){return $('chessOpponent').checked&&!draft&&game.turn()==='b'&&!game.isGameOver();}
+function cancelChessReply(){
+  replyGeneration++;clearTimeout(replyTimer);replyTimer=null;
+  replyWorker?.terminate();replyWorker=null;
+}
+function queueChessReply(){
+  cancelChessReply();
+  if(!opponentTurn()||$('gameSelect').value!=='chess')return;
+  const generation=replyGeneration,fen=game.fen();
+  replyTimer=setTimeout(()=>{
+    if(generation!==replyGeneration)return;
+    replyWorker=new Worker('/worker.js',{type:'module'});
+    const worker=replyWorker;
+    const fail=()=>{
+      if(generation!==replyGeneration)return;
+      worker.terminate();replyWorker=null;
+      $('chessOpponentStatus').textContent='KnightWatch could not move. Toggle the opponent off and on to retry.';
+    };
+    worker.onerror=fail;
+    worker.onmessage=({data})=>{
+      if(generation!==replyGeneration)return;
+      if(data.error||!data.result?.move){fail();return;}
+      worker.terminate();replyWorker=null;
+      if(!opponentTurn()||game.fen()!==fen||$('gameSelect').value!=='chess')return;
+      try{game.move(data.result.move);selected=null;invalidate();render();}
+      catch{fail();}
+    };
+    worker.postMessage({type:'analyze',fen,weights,depth:Number($('depth').value),roulette:$('mode').value==='roulette'});
+  },250);
+}
+$('chessOpponent').onchange=()=>{selected=null;queueChessReply();render();};
+$('gameSelect').addEventListener('change',()=>{queueChessReply();render();});
+
 function square(sq){
   if(draft){const p=$('piece').value;if(p)draft[sq]=p;else delete draft[sq];render();return;}
+  if(opponentTurn())return;
   if(selected){
     const moves=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq);
     if(moves.length){
       const promotion=moves.find(m=>m.promotion==='q')||moves[0];
-      game.move(promotion);selected=null;invalidate();render();return;
+      game.move(promotion);selected=null;invalidate();render();queueChessReply();return;
     }
   }
   selected=game.get(sq)?.color===game.turn()?sq:null;render();
 }
 function loadFen(fen){
-  try{const next=new Chess(fen);game=next;draft=null;selected=null;$('edit').checked=false;invalidate();render();}
+  try{const next=new Chess(fen);game=next;draft=null;selected=null;$('edit').checked=false;invalidate();render();queueChessReply();}
   catch(e){$('analysis').textContent='Invalid FEN: '+e.message;}
 }
 $('reset').onclick=()=>loadFen(new Chess().fen());
-$('undo').onclick=()=>{if(!draft){game.undo();selected=null;invalidate();render();}};
+$('undo').onclick=()=>{
+  if(draft)return;
+  cancelChessReply();
+  const undone=game.undo();
+  if(undone&&$('chessOpponent').checked&&game.turn()==='b')game.undo();
+  selected=null;invalidate();render();
+};
 $('flip').onclick=()=>{flipped=!flipped;render();};
 $('load').onclick=()=>loadFen($('fen').value.trim());
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(game.fen());$('analysis').textContent='FEN copied.';}catch{$('fen').select();}};
@@ -50,7 +93,7 @@ for(const color of ['w','b'])for(const type of ['k','q','r','b','n','p']){
   const o=document.createElement('option');o.value=color+type;o.textContent=(color==='w'?'White ':'Black ')+type.toUpperCase()+' '+symbols[color][type];$('piece').append(o);
 }
 $('edit').onchange=()=>{
-  selected=null;invalidate();
+  cancelChessReply();selected=null;invalidate();
   if($('edit').checked){draft=boardMap();$('side').value=game.turn();}
   else draft=null;
   render();
@@ -88,7 +131,7 @@ $('hint').onclick=()=>{
   analysisWorker.onerror=()=>{$('analysis').textContent='Analysis failed.';analysisWorker?.terminate();analysisWorker=null;};
   analysisWorker.postMessage({type:'analyze',fen:game.fen(),weights,depth:Number($('depth').value),roulette:$('mode').value==='roulette'});
 };
-$('apply').onclick=()=>{if(hint){game.move(hint);selected=null;invalidate();render();}};
+$('apply').onclick=()=>{if(hint&&!draft&&!opponentTurn()){game.move(hint);selected=null;invalidate();render();queueChessReply();}};
 $('mode').onchange=$('depth').onchange=()=>{invalidate();render();};
 $('train').onclick=()=>{
   if(trainingWorker)return;
@@ -229,30 +272,31 @@ $('record').onclick=async()=>{
   }catch(e){logVoice('browser-error',e.message);media?.getTracks().forEach(t=>t.stop());$('voiceStatus').textContent=e.message;$('record').disabled=false;}
 };
 $('stopRecord').onclick=()=>{if(recorder?.state==='recording')recorder.stop();};
-window.KnightChess={
- get finished(){return game.isGameOver();},get canStep(){return !draft&&!game.isGameOver();},
- async step(valid){
-  if(draft||game.isGameOver())return;
-  const fen=game.fen();
-  return new Promise((resolve,reject)=>{
-   const w=new Worker('/worker.js',{type:'module'});
-   w.onmessage=({data})=>{w.terminate();
-    if(data.error){reject(Error(data.error));return;}
-    if(valid()&&game.fen()===fen&&data.result?.move){game.move(data.result.move);selected=null;invalidate();render();}
-    resolve();
-   };
-   w.onerror=()=>{w.terminate();reject(Error('Chess analysis failed.'));};
-   w.postMessage({type:'analyze',fen,weights,depth:Number($('depth').value),roulette:$('mode').value==='roulette'});
-  });
- }
-};
+window.KnightChess={resume:queueChessReply,pause:cancelChessReply};
 
-function isGameCommand(text){return !!window.KnightAutomation?.recognizes(text)||/^(find (a )?move|suggest a move|play (the )?move|undo|send (the )?move)[.!?]*$/i.test(text.trim());}
+function normalizeMoveText(text){
+ const numbers={one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9'};
+ return text.toLowerCase().replace(/[.!?]+$/,'').replace(/\b(one|two|three|four|five|six|seven|eight|nine)\b/g,n=>numbers[n]).replace(/\b([a-h])\s+([1-8])\b/g,'$1$2').trim();
+}
+function isGameCommand(text){return /^[a-h][1-8]\s+(?:to\s+)?[a-h][1-8](?:\s+(?:to\s+)?[a-h][1-8])*[.!?]*$/i.test(normalizeMoveText(text))||/^(move |square |place |take |roll|allow|block|end|step to |dash to |play block|play knight|move knight)/i.test(text.trim())||!!window.KnightAutomation?.recognizes(text)||/^(find (a )?move|suggest a move|play (the )?move|undo|send (the )?move)[.!?]*$/i.test(text.trim());}
 async function respond(message){
   const text=String(message||'').trim();if(!text)return;
   const cmd=text.toLowerCase().replace(/[.!?]+$/,'').trim();
   const autoAnswer=window.KnightAutomation?.command(cmd);
   if(autoAnswer){$('chatReply').textContent=autoAnswer;if($('voiceReplies').checked)await speakText(autoAnswer);return;}
+  const moveText=normalizeMoveText(text);
+  let moveAnswer=window.KnightTables?.active?window.KnightTables.voiceMove(moveText):
+    window.KnightExtra?.active?window.KnightExtra.voiceMove(moveText):null;
+  const path=moveText.replace(/^move /,'').replace(/\bto\b/g,' ').replace(/[, -]+/g,' ').trim();
+  if(window.KnightCheckers?.active&&/^[a-h][1-8](?: [a-h][1-8])+$/.test(path))
+    moveAnswer=window.KnightCheckers.movePath(path.split(' '));
+  if(!window.KnightTables?.active&&!window.KnightExtra?.active&&!window.KnightCheckers?.active&&
+    /^[a-h][1-8] [a-h][1-8]$/.test(path)&&!draft&&!opponentTurn()){
+    const [from,to]=path.split(' '),m=game.moves({square:from,verbose:true}).find(m=>m.to===to&&(!m.promotion||m.promotion==='q'));
+    if(m){game.move(m);selected=null;invalidate();render();queueChessReply();moveAnswer='Played '+m.san+'.';}
+    else moveAnswer='That chess move is not legal.';
+  }
+  if(moveAnswer){$('chatReply').textContent=moveAnswer;if($('voiceReplies').checked)await speakText(moveAnswer);return;}
   const tables=window.KnightTables;
   if(tables?.active){
    let answer;

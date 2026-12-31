@@ -110,6 +110,16 @@ $('gameSelect').addEventListener('change',select);
 $('extraNew').onclick=reset;$('extraUndo').onclick=undo;
 $('extraHint').onclick=()=>{$('extraStatus').textContent=find();};
 $('extraPlay').onclick=()=>{$('extraStatus').textContent=play();};
-window.KnightExtra={get active(){return !!mode;},get finished(){return !!mode&&!game().moves(state).length;},get canStep(){return !!mode&&state.turn==='X'&&!!game().moves(state).length;},step:play,find,play,undo,context:()=>mode+' board '+state.board.map(p=>p||'-').join('')};
+function voiceMove(text){
+ if(!mode)return null;
+ let i=null,m;
+ if(mode==='echo'&&(m=text.match(/^take ([1-3]) from pile ([1-3])$/)))i=(Number(m[2])-1)*3+Number(m[1])-1;
+ else if(mode==='circuit'&&(m=text.match(/^(?:move |square )?([a-e][1-5])$/)))i=(Number(m[1][1])-1)*5+m[1].charCodeAt(0)-97;
+ else if(mode!=='echo'&&mode!=='circuit'&&(m=text.match(/^(?:move |square |place )?([1-9])$/)))i=Number(m[1])-1;
+ if(i===null)return null;
+ if(state.turn!=='X'||!game().moves(state).includes(i))return 'That move is unavailable.';
+ human(i);return 'Played '+moveLabel(i)+'.';
+}
+window.KnightExtra={voiceMove,get active(){return !!mode;},get finished(){return !!mode&&!game().moves(state).length;},get canStep(){return !!mode&&state.turn==='X'&&!!game().moves(state).length;},step:play,find,play,undo,context:()=>mode+' board '+state.board.map(p=>p||'-').join('')};
 select();
 

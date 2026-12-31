@@ -77,6 +77,12 @@ $('checkersNew').onclick=()=>{if(timer)clearTimeout(timer);timer=null;board=init
 $('checkersUndo').onclick=undo;
 $('checkersHint').onclick=find;
 $('checkersPlay').onclick=play;
-window.KnightCheckers={get active(){return active;},get finished(){return !legal().length;},get canStep(){return turn==='r'&&!!legal().length;},step:play,find,play,undo,
+function movePath(path){
+ if(!active||turn!=='r')return 'Wait for KnightWatch.';
+ const m=legal().find(m=>m.path.map(squareName).join(' ')===path.join(' '));
+ if(!m)return 'That checkers move is not legal. Include every landing square for jumps.';
+ commit(m);queueAI();return 'Played '+path.join(' to ')+'.';
+}
+window.KnightCheckers={movePath,get active(){return active;},get finished(){return !legal().length;},get canStep(){return turn==='r'&&!!legal().length;},step:play,find,play,undo,
  context:()=>board.map((p,i)=>p?squareName(i)+':'+p:null).filter(Boolean).join(' ')+'; turn '+turn};
 render();

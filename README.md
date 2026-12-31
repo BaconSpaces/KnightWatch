@@ -27,10 +27,28 @@ Select a game from the dropdown. Use **Find move** for a suggestion and **Play s
 
 Chess supports FEN import, position editing, local self-play training and weight import/export. Roulette risk mode is an approximation. The Chess Roulette control requires manual corner calibration and confirmation before sending a move. Use against a bot or with the other player's agreement and follow the site's rules.
 
-## Table games and autoplay
+## Playing against KnightWatch
+
+Select a game and make your move. KnightWatch responds as your opponent. In chess you play White and KnightWatch plays Black. The opponent can be disabled for manual practice. Undo in chess takes back your turn and the computer's reply.
+
 Knight is a two-player race with four knights per side, exact finishes, captures, and portal squares. Oh My Pigeons! is a two-player digital adaptation with a shared flock, cards, blocking, and simulated die flicks. Beacon Siege, Mirror Run, and Rune Circuit are original game designs.
 
-Select **KnightWatch plays** to let the computer play both sides of the selected local game. Select **Stop playing** to stop. You can also say or type “start playing”, “stop playing”, or “play Knight” and select **Speak text**. The named game starts automatically. “Find move”, “play move”, and “undo” work with the selected game.
+Choose Chess, American checkers, Tic-tac-toe, Knight Circuit, Orbit Shift, Echo Forge, Knight, Oh My Pigeons!, Beacon Siege, Mirror Run, or Rune Circuit from the game menu. Click a legal move or action. KnightWatch takes its turn automatically. Use New game or New board to restart and Undo to take back a turn.
+
+### Playing with voice
+
+Select **Start talking**, allow microphone access, then select **Stop and transcribe**. Say or type a move and select **Send message**. **Speak text** also runs recognized game commands. Examples include
+
+- Chess or checkers: “move e2 to e4” for chess, or “move b2 to c3” for checkers. Include every landing square for a checkers jump.
+- Tic-tac-toe or Orbit Shift: “square 5”.
+- Knight Circuit: “move c3”.
+- Echo Forge: “take 2 from pile 1”.
+- Knight: “roll die” or “move knight 1”.
+- Oh My Pigeons!: “take 3 from flock”, “allow card”, or “play block”.
+- Beacon Siege or Rune Circuit: “square 5”.
+- Mirror Run: “step to 7” or “dash to 7”.
+
+Say “play chess” or “play Knight” to select a game. “Find move”, “play move”, and “undo” also work with the selected game. Spoken replies can be enabled above the game menu.
 
 The game titles and rules for Knight and Oh My Pigeons! refer to their respective source games. The digital adaptations use original interface elements. Third-party rights remain with their owners.
 

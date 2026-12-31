@@ -7,14 +7,11 @@
 <div class="row"><button id="record">Start talking</button><button id="stopRecord" disabled>Stop and transcribe</button></div>
 <label class="check"><input type="checkbox" id="voiceReplies" checked> Speak conversation replies locally</label>
 <div id="audioContainer" hidden><audio id="replyAudio" class="video-js vjs-default-skin vjs-audio vjs-audio-only-mode" controls preload="none"></audio></div>
-<p id="voiceStatus" role="status">Try “find move”, “play move”, or ask a chess question. Questions use local Ollama.</p>
+<p id="voiceStatus" role="status">Say a move such as “square 5”, “take 2 from pile 1”, or “roll die”. You can also click the game controls.</p>
 <form id="chatForm"><label for="chatText">Or type a message</label><input id="chatText" placeholder="Why is this move good?"><div class="row"><button>Send message</button><button type="button" id="sayText">Speak text</button></div></form>
 <p id="chatReply" role="status"></p></article>
+<p class="muted">Play against KnightWatch. Choose a game, make your move, and wait for its reply.</p>
 <div class="game-picker"><label for="gameSelect">Game</label><select id="gameSelect"><option value="chess">Chess</option><option value="checkers">American checkers</option><option value="tic">Tic-tac-toe</option><option value="circuit">Knight Circuit</option><option value="orbit">Orbit Shift</option><option value="echo">Echo Forge</option><option value="knight">Knight</option><option value="pigeons">Oh My Pigeons!</option><option value="beaconSiege">Beacon Siege</option><option value="mirrorRun">Mirror Run</option><option value="runeCircuit">Rune Circuit</option></select></div>
-<article><h2>KnightWatch autoplay</h2>
-<p>Let KnightWatch play both sides of the selected local game. Say “start playing” or “stop playing”, or type the command and select Speak text.</p>
-<div class="row"><button id="autoStart">KnightWatch plays</button><button id="autoStop" disabled>Stop playing</button></div>
-<p id="autoStatus" role="status">Autoplay is off.</p></article>
 <article id="tablePanel" hidden><h2 id="tableTitle"></h2><p id="tableRules"></p>
 <div id="tableBoard" hidden></div><pre id="tableView" class="table-view"></pre><p id="tableStatus" role="status"></p>
 <div id="tableActions" class="row"></div>
@@ -32,7 +29,7 @@
  <div class="row"><button id="checkersNew">New game</button><button id="checkersUndo">Undo turn</button><button id="checkersHint">Find move</button><button id="checkersPlay">Play suggestion</button></div>
 </article>
 
-<section class="layout"><article><h2>Practice board</h2><div id="board" class="board" aria-label="Chess board"></div>
+<section class="layout"><article><h2>Chess board</h2><label><input type="checkbox" id="chessOpponent" checked> Play against KnightWatch</label><p id="chessOpponentStatus" role="status"></p><div id="board" class="board" aria-label="Chess board"></div>
 <div class="row"><button id="reset">New board</button><button id="undo">Undo</button><button id="flip">Flip board</button></div>
 <p id="turn" role="status"></p></article>
 <article><h2>Move analysis</h2><label for="mode">Rules</label><select id="mode"><option value="classic">Classic chess</option><option value="roulette">Roulette risk estimate</option></select>

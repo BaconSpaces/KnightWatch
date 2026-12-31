@@ -95,7 +95,17 @@ $('gameSelect').addEventListener('change',select);
 $('tableNew').onclick=reset;$('tableUndo').onclick=undo;
 $('tableHint').onclick=()=>{$('tableStatus').textContent=find();};
 $('tablePlay').onclick=()=>{$('tableStatus').textContent=play();};
-window.KnightTables={get active(){return !!mode;},get finished(){return !!mode&&done();},get canStep(){return !!mode&&!done()&&actor()==='X';},find,play,undo,step:play,
+function voiceMove(text){
+ if(!mode||done()||actor()!=='X')return null;
+ const normalize=s=>s.toLowerCase().replace(/[♥]/g,'').trim();
+ const aliases={roll:'roll die',allow:'allow card',block:'play block',end:'end turn'};
+ const phrase=aliases[text]||text;
+ const a=game().actions(state).find(a=>normalize(a.label)===phrase||
+  (a.label.startsWith('Square ')&&phrase==='square '+a.label.slice(7)));
+ if(!a)return null;
+ human(a.id);return 'Played '+a.label+'.';
+}
+window.KnightTables={voiceMove,get active(){return !!mode;},get finished(){return !!mode&&done();},get canStep(){return !!mode&&!done()&&actor()==='X';},find,play,undo,step:play,
  context:()=>mode+' '+game().view(state).join(' ')};
 select();
 
