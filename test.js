@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {Chess} from './chess.js';
+import {defaults,search,trainGame,validWeights} from './engine.js';
+const g=new Chess();
+const before=g.fen(),result=search(g,defaults,2);
+assert(result.move);assert.equal(g.fen(),before);
+assert(g.moves({verbose:true}).some(m=>m.from===result.move.from&&m.to===result.move.to));
+const mate=new Chess('7k/5Q2/6K1/8/8/8/8/8 w - - 0 1');
+const win=search(mate,defaults,1).move;mate.move(win);assert(mate.isCheckmate());
+const trained=trainGame(defaults);assert(validWeights(trained));
+console.log('Legal move search, mate detection and self-play training passed.');

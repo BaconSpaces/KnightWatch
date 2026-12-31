@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="voice-token" content="__VOICE_TOKEN__"><title>KnightWatch</title><link rel="stylesheet" href="/video-js.min.css"><link rel="stylesheet" href="/style.css"><script src="/video.min.js"></script><script type="module" src="/app.js"></script><script type="module" src="/checkers-ui.js"></script><script type="module" src="/extra-games-ui.js"></script></head>
+<body><main><header><small>LOCAL PRACTICE</small><h1>KnightWatch</h1><p>Train a small chess evaluator and practice positions from Chess Roulette.</p></header>
+<article><h2>Talk to KnightWatch</h2>
+<p class="muted">Windows speech: Microsoft Sam when installed, otherwise David.</p>
+<p>Record a short message. Stop to transcribe locally. Recording stops automatically after 20 seconds.</p>
+<div class="row"><button id="record">Start talking</button><button id="stopRecord" disabled>Stop and transcribe</button></div>
+<label class="check"><input type="checkbox" id="voiceReplies" checked> Speak conversation replies locally</label>
+<div id="audioContainer" hidden><audio id="replyAudio" class="video-js vjs-default-skin vjs-audio vjs-audio-only-mode" controls preload="none"></audio></div>
+<p id="voiceStatus" role="status">Try “find move”, “play move”, or ask a chess question. Questions use local Ollama.</p>
+<form id="chatForm"><label for="chatText">Or type a message</label><input id="chatText" placeholder="Why is this move good?"><div class="row"><button>Send message</button><button type="button" id="sayText">Speak text</button></div></form>
+<p id="chatReply" role="status"></p></article>
+<div class="game-picker"><label for="gameSelect">Game</label><select id="gameSelect"><option value="chess">Chess</option><option value="checkers">American checkers</option><option value="tic">Tic-tac-toe</option><option value="circuit">Knight Circuit</option><option value="orbit">Orbit Shift</option><option value="echo">Echo Forge</option></select></div>
+<article id="extraPanel" hidden>
+ <h2 id="extraTitle"></h2><p id="extraRules"></p>
+ <div id="extraBoard" aria-label="Game board"></div>
+ <p id="extraScore"></p><p id="extraStatus" role="status"></p>
+ <div class="row"><button id="extraNew">New game</button><button id="extraUndo">Undo turn</button><button id="extraHint">Find move</button><button id="extraPlay">Play suggestion</button></div>
+</article>
+<article id="checkersPanel" hidden>
+ <h2>Checkers</h2><p>Play red against KnightWatch. Captures are mandatory. Kings move both ways.</p>
+ <div id="checkersBoard" class="board" aria-label="Checkers board"></div>
+ <p id="checkersStatus" role="status"></p>
+ <div class="row"><button id="checkersNew">New game</button><button id="checkersUndo">Undo turn</button><button id="checkersHint">Find move</button><button id="checkersPlay">Play suggestion</button></div>
+</article>
+
+<section class="layout"><article><h2>Practice board</h2><div id="board" class="board" aria-label="Chess board"></div>
+<div class="row"><button id="reset">New board</button><button id="undo">Undo</button><button id="flip">Flip board</button></div>
+<p id="turn" role="status"></p></article>
+<article><h2>Move analysis</h2><label for="mode">Rules</label><select id="mode"><option value="classic">Classic chess</option><option value="roulette">Roulette risk estimate</option></select>
+<label for="depth">Search depth</label><select id="depth"><option value="1">1 ply</option><option value="2" selected>2 plies</option><option value="3">3 plies (slower)</option></select>
+<div class="row"><button id="hint">Find move</button><button id="apply">Play suggestion locally</button></div>
+<p id="analysis" role="status">Click a piece and a destination to practice, or find a suggested move.</p>
+<button id="speak">Speak locally</button><p class="muted">Reads the displayed analysis using the local voice.</p>
+<hr><h2>Position from the website</h2><p class="muted">Enter a FEN if available, or use the board editor to recreate the position.</p>
+<label for="fen">FEN position</label><input id="fen" placeholder="Paste FEN here"><div class="row"><button id="load">Load FEN</button><button id="copy">Copy current FEN</button></div>
+<label class="check"><input type="checkbox" id="edit"> Edit pieces on board</label>
+<select id="piece" aria-label="Piece to place"><option value="">Erase</option></select>
+<label for="side">Side to move when editing</label><select id="side"><option value="w">White</option><option value="b">Black</option></select>
+<button id="finish">Apply edited position</button><p class="muted">Editor clears castling and en passant rights. Use FEN to preserve them.</p>
+</article></section>
+<article><h2>Chess Roulette control</h2><p>Calibrate the four corner squares on the primary screen. Use the same board orientation and window size afterward. Use against a bot or with your opponent's agreement.</p>
+<div class="row"><button id="calibrate">Calibrate next corner</button><button id="sendMove">Send suggested move</button><button id="clearCal">Reset calibration</button></div>
+<p id="calStatus" role="status"></p><p class="muted">For each corner, click calibrate, switch to Chess Roulette, hover the named square and press F6. F8 stops a pending click. Sending waits five seconds so you can switch to the game. Keep the practice board in sync manually.</p></article>
+
+<article><h2>Train your evaluator</h2><p>The model learns five position weights through local self-play. Search uses those weights to evaluate legal moves.</p>
+<label for="games">Self-play games</label><select id="games"><option>1</option><option selected>5</option><option>20</option><option>50</option></select>
+<div class="row"><button id="train">Train</button><button id="cancel">Stop training</button><button id="export">Export weights</button><button id="import">Import weights</button><input id="file" type="file" accept=".json" hidden></div>
+<p id="training" role="status"></p><p class="muted">Training is experimental. Classic rules are used for self-play. Roulette mode estimates piece-loss risk and does not simulate dice outcomes.</p>
+</article>
+<footer>Practice companion · Website moves require confirmation</footer></main></body></html>
