@@ -77,6 +77,6 @@ $('checkersNew').onclick=()=>{if(timer)clearTimeout(timer);timer=null;board=init
 $('checkersUndo').onclick=undo;
 $('checkersHint').onclick=find;
 $('checkersPlay').onclick=play;
-window.KnightCheckers={get active(){return active;},find,play,undo,
+window.KnightCheckers={get active(){return active;},get finished(){return !legal().length;},get canStep(){return turn==='r'&&!!legal().length;},step:play,find,play,undo,
  context:()=>board.map((p,i)=>p?squareName(i)+':'+p:null).filter(Boolean).join(' ')+'; turn '+turn};
 render();

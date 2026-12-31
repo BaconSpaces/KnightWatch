@@ -110,6 +110,6 @@ $('gameSelect').addEventListener('change',select);
 $('extraNew').onclick=reset;$('extraUndo').onclick=undo;
 $('extraHint').onclick=()=>{$('extraStatus').textContent=find();};
 $('extraPlay').onclick=()=>{$('extraStatus').textContent=play();};
-window.KnightExtra={get active(){return !!mode;},find,play,undo,context:()=>mode+' board '+state.board.map(p=>p||'-').join('')};
+window.KnightExtra={get active(){return !!mode;},get finished(){return !!mode&&!game().moves(state).length;},get canStep(){return !!mode&&state.turn==='X'&&!!game().moves(state).length;},step:play,find,play,undo,context:()=>mode+' board '+state.board.map(p=>p||'-').join('')};
 select();
 

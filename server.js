@@ -20,7 +20,7 @@ async function mouse(args){
   const {stdout}=await run('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',path.join(dir,'mouse.ps1'),...args],{windowsHide:true,timeout:75000,maxBuffer:100000});
   return JSON.parse(stdout.trim());
 }
-const files={'/extra-games-ui.js':'extra-games-ui.js','/extra-games-engine.js':'extra-games-engine.js','/video.min.js':'video.min.js','/video-js.min.css':'video-js.min.css','/checkers-ui.js':'checkers-ui.js','/checkers-engine.js':'checkers-engine.js','/':'index.html','/app.js':'app.js','/engine.js':'engine.js','/worker.js':'worker.js','/chess.js':'chess.js','/style.css':'style.css'};
+const files={'/table-games-engine.js':'table-games-engine.js','/table-games-ui.js':'table-games-ui.js','/game-automation.js':'game-automation.js','/extra-games-ui.js':'extra-games-ui.js','/extra-games-engine.js':'extra-games-engine.js','/video.min.js':'video.min.js','/video-js.min.css':'video-js.min.css','/checkers-ui.js':'checkers-ui.js','/checkers-engine.js':'checkers-engine.js','/':'index.html','/app.js':'app.js','/engine.js':'engine.js','/worker.js':'worker.js','/chess.js':'chess.js','/style.css':'style.css'};
 const types={html:'text/html',js:'text/javascript',css:'text/css',mp3:'audio/mpeg',wav:'audio/wav'};
 http.createServer(async(req,res)=>{
   const route=new URL(req.url,'http://127.0.0.1').pathname;

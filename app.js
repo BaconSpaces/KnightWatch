@@ -219,7 +219,7 @@ $('record').onclick=async()=>{
         const type=recorder.mimeType||'audio/webm';
         const blob=new Blob(parts,{type});
         const j=await request('transcribe',blob,type);
-        $('voiceStatus').textContent='You said: '+j.text;if(j.text){await readTranscript(j.text);await respond(j.text);}
+        $('voiceStatus').textContent='You said: '+j.text;if(j.text){if(!isGameCommand(j.text))await readTranscript(j.text);await respond(j.text);}
       }catch(e){$('voiceStatus').textContent=e.message;}
       finally{$('record').disabled=false;recorder=null;parts=[];}
     };
@@ -229,9 +229,38 @@ $('record').onclick=async()=>{
   }catch(e){logVoice('browser-error',e.message);media?.getTracks().forEach(t=>t.stop());$('voiceStatus').textContent=e.message;$('record').disabled=false;}
 };
 $('stopRecord').onclick=()=>{if(recorder?.state==='recording')recorder.stop();};
+window.KnightChess={
+ get finished(){return game.isGameOver();},get canStep(){return !draft&&!game.isGameOver();},
+ async step(valid){
+  if(draft||game.isGameOver())return;
+  const fen=game.fen();
+  return new Promise((resolve,reject)=>{
+   const w=new Worker('/worker.js',{type:'module'});
+   w.onmessage=({data})=>{w.terminate();
+    if(data.error){reject(Error(data.error));return;}
+    if(valid()&&game.fen()===fen&&data.result?.move){game.move(data.result.move);selected=null;invalidate();render();}
+    resolve();
+   };
+   w.onerror=()=>{w.terminate();reject(Error('Chess analysis failed.'));};
+   w.postMessage({type:'analyze',fen,weights,depth:Number($('depth').value),roulette:$('mode').value==='roulette'});
+  });
+ }
+};
+
+function isGameCommand(text){return !!window.KnightAutomation?.recognizes(text)||/^(find (a )?move|suggest a move|play (the )?move|undo|send (the )?move)[.!?]*$/i.test(text.trim());}
 async function respond(message){
   const text=String(message||'').trim();if(!text)return;
   const cmd=text.toLowerCase().replace(/[.!?]+$/,'').trim();
+  const autoAnswer=window.KnightAutomation?.command(cmd);
+  if(autoAnswer){$('chatReply').textContent=autoAnswer;if($('voiceReplies').checked)await speakText(autoAnswer);return;}
+  const tables=window.KnightTables;
+  if(tables?.active){
+   let answer;
+   if(['find move','find a move','suggest a move'].includes(cmd))answer=tables.find();
+   else if(['play move','play the move'].includes(cmd))answer=tables.play();
+   else if(cmd==='undo')answer=tables.undo()?'Turn undone.':'Nothing to undo.';
+   if(answer){$('chatReply').textContent=answer;if($('voiceReplies').checked)await speakText(answer);return;}
+  }
   const extra=window.KnightExtra;
   if(extra?.active){
     let answer;
@@ -255,14 +284,14 @@ async function respond(message){
   if(cmd==='speak move'){if(hint)await speakText($('analysis').textContent);return;}
   $('chatReply').textContent='Thinking locally…';
   try{
-    const context=window.KnightCheckers?.active?'American checkers position '+window.KnightCheckers.context()+'. Question: ':'';
+    const context=window.KnightTables?.active?window.KnightTables.context()+'. Question: ':window.KnightExtra?.active?window.KnightExtra.context()+'. Question: ':window.KnightCheckers?.active?'American checkers position '+window.KnightCheckers.context()+'. Question: ':'';
     const r=await request('chat',{text:(context+text).slice(0,1000),fen:game.fen()});
     $('chatReply').textContent=r.text;
     if($('voiceReplies').checked)await speakText(r.text);
   }catch(e){$('chatReply').textContent=e.message;}
 }
 $('chatForm').onsubmit=e=>{e.preventDefault();void respond($('chatText').value);};
-$('sayText').onclick=()=>{const text=$('chatText').value.trim();if(text)void speakText(text);};
+$('sayText').onclick=()=>{const text=$('chatText').value.trim();if(text)void (isGameCommand(text)?respond(text):speakText(text));};
 calStatus();
 render();
 

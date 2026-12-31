@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="voice-token" content="__VOICE_TOKEN__"><title>KnightWatch</title><link rel="stylesheet" href="/video-js.min.css"><link rel="stylesheet" href="/style.css"><script src="/video.min.js"></script><script type="module" src="/app.js"></script><script type="module" src="/checkers-ui.js"></script><script type="module" src="/extra-games-ui.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="voice-token" content="__VOICE_TOKEN__"><title>KnightWatch</title><link rel="stylesheet" href="/video-js.min.css"><link rel="stylesheet" href="/style.css"><script src="/video.min.js"></script><script type="module" src="/app.js"></script><script type="module" src="/checkers-ui.js"></script><script type="module" src="/extra-games-ui.js"></script><script type="module" src="/table-games-ui.js"></script><script type="module" src="/game-automation.js"></script></head>
 <body><main><header><small>LOCAL PRACTICE</small><h1>KnightWatch</h1><p>Train a small chess evaluator and practice positions from Chess Roulette.</p></header>
 <article><h2>Talk to KnightWatch</h2>
 <p class="muted">Windows speech: Microsoft Sam when installed, otherwise David.</p>
@@ -10,7 +10,15 @@
 <p id="voiceStatus" role="status">Try “find move”, “play move”, or ask a chess question. Questions use local Ollama.</p>
 <form id="chatForm"><label for="chatText">Or type a message</label><input id="chatText" placeholder="Why is this move good?"><div class="row"><button>Send message</button><button type="button" id="sayText">Speak text</button></div></form>
 <p id="chatReply" role="status"></p></article>
-<div class="game-picker"><label for="gameSelect">Game</label><select id="gameSelect"><option value="chess">Chess</option><option value="checkers">American checkers</option><option value="tic">Tic-tac-toe</option><option value="circuit">Knight Circuit</option><option value="orbit">Orbit Shift</option><option value="echo">Echo Forge</option></select></div>
+<div class="game-picker"><label for="gameSelect">Game</label><select id="gameSelect"><option value="chess">Chess</option><option value="checkers">American checkers</option><option value="tic">Tic-tac-toe</option><option value="circuit">Knight Circuit</option><option value="orbit">Orbit Shift</option><option value="echo">Echo Forge</option><option value="knight">Knight</option><option value="pigeons">Oh My Pigeons!</option><option value="beaconSiege">Beacon Siege</option><option value="mirrorRun">Mirror Run</option><option value="runeCircuit">Rune Circuit</option></select></div>
+<article><h2>KnightWatch autoplay</h2>
+<p>Let KnightWatch play both sides of the selected local game. Say “start playing” or “stop playing”, or type the command and select Speak text.</p>
+<div class="row"><button id="autoStart">KnightWatch plays</button><button id="autoStop" disabled>Stop playing</button></div>
+<p id="autoStatus" role="status">Autoplay is off.</p></article>
+<article id="tablePanel" hidden><h2 id="tableTitle"></h2><p id="tableRules"></p>
+<div id="tableBoard" hidden></div><pre id="tableView" class="table-view"></pre><p id="tableStatus" role="status"></p>
+<div id="tableActions" class="row"></div>
+<div class="row"><button id="tableNew">New game</button><button id="tableUndo">Undo</button><button id="tableHint">Find move</button><button id="tablePlay">Play suggestion</button></div></article>
 <article id="extraPanel" hidden>
  <h2 id="extraTitle"></h2><p id="extraRules"></p>
  <div id="extraBoard" aria-label="Game board"></div>
