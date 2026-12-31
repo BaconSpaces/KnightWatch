@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const names={chess:'chess',checkers:'checkers','american checkers':'checkers','tic tac toe':'tic','tic-tac-toe':'tic',
- 'knight circuit':'circuit','orbit shift':'orbit','echo forge':'echo',knight:'knight','oh my pigeons':'pigeons',
+ 'knight circuit':'circuit','orbit shift':'orbit','echo forge':'echo',knight:'knight','oh my knights':'pigeons','oh my pigeons':'pigeons',
  'beacon siege':'beaconSiege','mirror run':'mirrorRun','rune circuit':'runeCircuit'};
 function normalize(s){return s.toLowerCase().replace(/[.!?]+$/,'').trim();}
 function recognizes(s){const c=normalize(s);return ['start playing','play game','knightwatch play','knight watch play'].includes(c)||(c.startsWith('play ')&&Object.hasOwn(names,c.slice(5)));}

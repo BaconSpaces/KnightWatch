@@ -68,7 +68,7 @@ function resolve(s,c,r){
  s.phase='play';if(s.played>=2||!s.hands[p].some(c=>c.type!=='block'&&c.heart&&s.heartFirst))endP(s);
 }
 export const pigeons={
- title:'Oh My Pigeons!',
+ title:'Oh My Knights!',
  initial(r=Math.random){const s={turn:'X',phase:'play',bench:{X:3,O:3},flock:30,hands:{X:[],O:[]},deck:deck(r),played:0,heartFirst:false,final:null,pending:null,winner:null,draw:false,log:'Collect 10 pigeons to win.'};refill(s,'X');refill(s,'O');return s;},
  actor:s=>s.phase==='react'?other(s.turn):s.turn,
  actions(s){
